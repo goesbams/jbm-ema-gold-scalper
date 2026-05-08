@@ -5,7 +5,7 @@
 //|  Author: goesbams / JBM Trading                                  |
 //+------------------------------------------------------------------+
 #property copyright "JBM Trading"
-#property version   "1.00"
+#property version   "1.10"
 #property strict
 
 //--- Input Parameters
@@ -41,6 +41,11 @@ input group "=== SESSION FILTER (GMT) ==="
 input bool UseAsian  = false;  // Asian    00:00–08:00 GMT (choppy, spread lebar)
 input bool UseLondon = true;   // London   08:00–12:00 GMT
 input bool UseNY     = true;   // New York 13:00–17:00 GMT
+
+//--- RIBBON QUALITY FILTER
+input group "=== RIBBON QUALITY FILTER ==="
+input double MaxRibbonWidth = 100.0; // skip entry saat ribbon terlalu lebar (momentum habis)
+                                      // Data 2025: wide ribbon WR 25% vs narrow 75%
 
 //--- SPREAD FILTER
 input group "=== SPREAD FILTER ==="
@@ -131,6 +136,10 @@ void OnTick()
 
    double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
    double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+
+   //--- Ribbon width check (skip entry saat momentum sudah habis)
+   double ribbonWidth = MathAbs(ema8 - ema34);
+   if(ribbonWidth > MaxRibbonWidth) return;
 
    //--- BUY condition
    if(IsRibbonBullish(ema8, ema13, ema21, ema34) &&
